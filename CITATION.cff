@@ -1,0 +1,27 @@
+cff-version: 1.2.0
+message: "If you use LowGradQ, please cite the DATE 2025 paper below."
+type: software
+title: "LowGradQ"
+version: 0.2.0
+url: "https://github.com/sbeom0929/LowGradQ"
+authors:
+  - family-names: Jeong
+    given-names: Sangbeom
+  - family-names: Lee
+    given-names: Seungil
+  - family-names: Kim
+    given-names: Hyun
+preferred-citation:
+  type: conference-paper
+  title: "LowGradQ: Adaptive Gradient Quantization for Low-Bit CNN Training via Kernel Density Estimation-Guided Thresholding and Hardware-Efficient Stochastic Rounding Unit"
+  authors:
+    - family-names: Jeong
+      given-names: Sangbeom
+    - family-names: Lee
+      given-names: Seungil
+    - family-names: Kim
+      given-names: Hyun
+  collection-title: "2025 Design, Automation and Test in Europe Conference (DATE)"
+  year: 2025
+  doi: "10.23919/DATE64628.2025.10992985"
+  url: "https://ieeexplore.ieee.org/abstract/document/10992985"

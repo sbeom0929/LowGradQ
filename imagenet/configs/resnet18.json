@@ -1,0 +1,35 @@
+{
+  "model": "imagenet_resnet18",
+  "dataset": "imagenet",
+  "epochs": 120,
+  "batch_size": 256,
+  "lr": 0.1,
+  "momentum": 0.9,
+  "weight_decay": 0.0001,
+  "scheduler": "multistep",
+  "milestones": [
+    30,
+    60,
+    90
+  ],
+  "normalization": {
+    "mean": [
+      0.485,
+      0.456,
+      0.406
+    ],
+    "std": [
+      0.229,
+      0.224,
+      0.225
+    ]
+  },
+  "quantization": {
+    "bits": 8,
+    "mf_min": 0.028,
+    "mf_max": 0.0601,
+    "search_steps": 5,
+    "ots_subset": "positive"
+  },
+  "provenance_note": "Reconstructed configuration from supplied code and paper; not an authenticated per-result training recipe."
+}

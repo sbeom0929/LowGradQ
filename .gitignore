@@ -1,0 +1,17 @@
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+build/
+dist/
+runs/
+*.pt
+*.pth
+*.ckpt
+*.tar.gz
+.env
+.env.*
+cifar10/data/*
+!cifar10/data/README.md
+imagenet/data/*
+!imagenet/data/README.md

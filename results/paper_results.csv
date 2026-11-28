@@ -1,0 +1,8 @@
+source_table,dataset,model,fp32_percent,ours_percent,ours_rlsru_percent,provenance
+II,CIFAR-10,ResNet20,92.34,92.62,92.33,paper_transcription_not_remeasured
+II,CIFAR-10,MobileNetV2,93.02,93.20,93.04,paper_transcription_not_remeasured
+II,CIFAR-10,VGG16,94.27,94.61,94.29,paper_transcription_not_remeasured
+III,ImageNet,ResNet18,69.76,69.94,69.50,paper_transcription_not_remeasured
+III,ImageNet,ResNet34,73.30,73.79,73.11,paper_transcription_not_remeasured
+III,ImageNet,ResNet50,76.14,76.65,75.85,paper_transcription_not_remeasured
+III,ImageNet,MobileNetV2,72.84,73.08,72.35,paper_transcription_not_remeasured

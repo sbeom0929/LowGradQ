@@ -1,0 +1,4 @@
+# Tested release environment. Install the appropriate CPU/CUDA torch wheels first.
+torch==2.4.0
+torchvision==0.19.0
+numpy==2.2.6
