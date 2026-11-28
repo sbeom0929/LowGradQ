@@ -197,7 +197,10 @@ def main(argv=None, dataset=None):
         required = {"optimizer", "scheduler", "epoch", "best_top1", "rng", "config", "smoke"}
         if not required <= payload.keys():
             raise ValueError("Legacy checkpoints lack training state; use --weights for initialization")
-        if payload["config"] != config or payload["smoke"] != args.smoke:
+        # Descriptive metadata can change independently of the training recipe.
+        saved_config = {k: v for k, v in payload["config"].items() if k != "provenance_note"}
+        training_config = {k: v for k, v in config.items() if k != "provenance_note"}
+        if saved_config != training_config or payload["smoke"] != args.smoke:
             raise ValueError("Resume configuration differs from saved run")
         optimizer.load_state_dict(payload["optimizer"])
         scheduler.load_state_dict(payload["scheduler"])

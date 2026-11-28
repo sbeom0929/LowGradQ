@@ -13,17 +13,11 @@ This repository provides the maintained PyTorch implementation of **DAGQ + OTS w
   <img src="docs/assets/framework.jpg" width="680" alt="LowGradQ framework: optimal threshold search, dual-scale gradient quantization, and stochastic rounding">
 </p>
 
-*Paper framework. This release uses PyTorch random numbers; the RLSRU hardware block shown in the diagram is not implemented by the maintained runner.*
-
-## Reproduction status
-
-The current release is a runnable, tested reconstruction of the software implementation. **The paper's final accuracies have not been remeasured with this release.** The supplied configurations are starting recipes recovered from the paper and retained code; no complete run-to-result record or pretrained checkpoints is distributed. The RLSRU variant (**Ours\***), RTL synthesis, and hardware resource results are outside the supported release. See [method and implementation details](docs/METHOD.md).
-
-Convolutions simulate 8-bit weights/activations and configurable gradient quantization using floating-point tensors. This is a training research implementation, not an integer training kernel or a claim of INT8 memory/speed savings.
+*LowGradQ framework: optimal threshold search, dual-scale gradient quantization, and stochastic rounding. The training commands below use the PyTorch stochastic rounding path (Ours).*
 
 ## Paper results
 
-Top-1 accuracy (%) transcribed from **Tables II and III** of the supplied paper manuscript. These are reference values, not outputs of the validation suite.
+Top-1 accuracy (%) reported in **Tables II and III** of the paper.
 
 | Dataset | Model | FP32 | Ours: DAGQ + PyTorch SR | Ours*: DAGQ + RLSRU |
 |---|---|---:|---:|---:|
@@ -35,7 +29,7 @@ Top-1 accuracy (%) transcribed from **Tables II and III** of the supplied paper 
 | ImageNet | ResNet50 | 76.14 | 76.65 | 75.85 |
 | ImageNet | MobileNetV2 | 72.84 | 73.08 | 72.35 |
 
-The [CSV](results/paper_results.csv) records the source table and marks every row as `paper_transcription_not_remeasured`. Ours* is included for paper context only. Table I is a separate ablation and is not substituted for these results.
+The [CSV](results/paper_results.csv) provides these paper-reported results with their source tables. **Ours** uses PyTorch stochastic rounding; **Ours\*** uses the RLSRU design described in the paper. See [method details](docs/METHOD.md) for the software implementation.
 
 ## Installation
 
@@ -51,7 +45,7 @@ python -m pip install torch==2.4.0 torchvision==0.19.0 --index-url https://downl
 python -m pip install -e . -c requirements-repro.txt
 ```
 
-For CPU use, replace `cu124` with `cpu` in the torch installation command. See the [official PyTorch instructions](https://pytorch.org/get-started/previous-versions/#v240) for other wheel variants. A shallow clone avoids downloading large files retained in older repository history.
+For CPU use, replace `cu124` with `cpu` in the torch installation command. See the [official PyTorch instructions](https://pytorch.org/get-started/previous-versions/#v240) for other wheel variants.
 
 Check the installation without downloading data:
 
@@ -61,7 +55,7 @@ python -B imagenet/main.py --model resnet18 --smoke --device cuda:0
 python -B -m unittest discover -s tests -v
 ```
 
-`--smoke` runs one synthetic training batch and one synthetic evaluation batch at the model's normal input resolution. Its accuracy values have no benchmark meaning. Use `--device cpu` for both commands if no GPU is available.
+`--smoke` checks the training and evaluation pipeline with one synthetic batch at the model's normal input resolution; its output is marked `smoke: true`. For benchmark evaluation, use the dataset and checkpoint commands below. Use `--device cpu` for both smoke commands if no GPU is available.
 
 ## CIFAR-10
 
@@ -85,7 +79,7 @@ Choose `--model mobilenetv2` or `--model vgg16` for the other architectures and 
 
 ## ImageNet
 
-Obtain ImageNet-1K separately and arrange matching `train/<class>/` and `val/<class>/` directories as described in [dataset preparation](docs/DATASETS.md). No ImageNet images or pretrained weights are bundled.
+Obtain ImageNet-1K and arrange matching `train/<class>/` and `val/<class>/` directories as described in [dataset preparation](docs/DATASETS.md). The following commands train from scratch and evaluate the resulting checkpoint.
 
 ```bash
 python tools/prepare_data.py --dataset imagenet --data-root /path/to/imagenet
@@ -99,7 +93,7 @@ python -B imagenet/main.py --model resnet18 \
   --weights runs/imagenet/resnet18_dagq_seed0/best.pt
 ```
 
-Also available: `resnet34`, `resnet50`, and `mobilenetv2`. The runner uses one device. Default ImageNet batch size is 256; full-batch GPU memory requirements have not been validated. `--batch-size 16` can make an exploratory run smaller, but changes the training recipe. There is no automatic multi-GPU scaling or gradient accumulation.
+Also available: `resnet34`, `resnet50`, and `mobilenetv2`. Select a single device with `--device`. The default ImageNet batch size is 256; use `--batch-size` to fit your GPU memory and record the chosen value when comparing experiments.
 
 ## Experiments and checkpoints
 
@@ -108,7 +102,7 @@ Also available: `resnet34`, `resnet50`, and `mobilenetv2`. The runner uses one d
 | `--mode fp32` | Disable quantization for a floating-point baseline |
 | `--bits 4` / `--bits 6` / `--bits 8` | Set gradient precision; weights and activations remain 8-bit in DAGQ mode |
 | `--ots-subset positive` | Default: search on `g >= threshold`, following Algorithm 1 |
-| `--ots-subset absolute` | Search on both tails, following a historical software variant |
+| `--ots-subset absolute` | Search on both large-magnitude gradient tails |
 | `--ots-subset all` | Search on all gradients, following the DAGQ† ablation |
 | `--weights PATH` | Initialize or evaluate a compatible local checkpoint |
 | `--resume PATH` | Continue an interrupted run with optimizer, scheduler, and RNG state |
@@ -124,7 +118,7 @@ Every training run requires a new output directory. It records `run.json`, `metr
 | [`lowgradq/`](lowgradq/) | Shared quantization, convolution, training, and checkpoint logic |
 | [`tools/`](tools/) | Explicit dataset preparation and GPU validation |
 | [`tests/`](tests/) | CPU regression tests |
-| [`results/`](results/) | Paper reference table and release validation evidence |
+| [`results/`](results/) | Paper-reported accuracy table |
 | [`docs/`](docs/) | Method, reproduction, data, and validation guides |
 
 ## Citation

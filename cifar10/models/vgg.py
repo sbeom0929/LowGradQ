@@ -1,4 +1,4 @@
-# Adapted from LowGradQ/pytorch-cifar/models/vgg.py; see provenance/model_sources.json and licenses/.
+# Adapted from LowGradQ/pytorch-cifar/models/vgg.py; see licenses/NOTICE.md for attribution.
 """VGG11/13/16/19 in Pytorch."""
 import torch
 import torch.nn as nn

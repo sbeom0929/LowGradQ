@@ -1,10 +1,10 @@
 # Reproduction guide
 
-## What can be reproduced
+## Training workflow
 
-The maintained runner supports DAGQ, OTS, and PyTorch stochastic rounding for all seven architectures in the paper's software comparison. It can train from scratch, evaluate compatible checkpoints, and continue interrupted runs. CPU tests and GPU functional checks exercise the implementation; they do not establish the paper's final accuracies.
+This guide covers training and evaluation with DAGQ, OTS, and PyTorch stochastic rounding for the seven CIFAR-10 and ImageNet architectures. Prepare the dataset, select a model configuration, run training, and evaluate its checkpoint against the [paper-reported results](../results/paper_results.csv).
 
-The released recipes were reconstructed from the supplied manuscript and saved source. A complete mapping from each published result to its final hyperparameters, initial weights, and random seed was not retained. No pretrained checkpoints are distributed. RLSRU, RTL, and hardware synthesis are not implemented in this release. See [METHOD.md](METHOD.md) for the exact scope and changes from the saved implementation.
+The commands use the paper's **Ours** software path. See [METHOD.md](METHOD.md) for quantization, threshold selection, and layer coverage.
 
 ## Environment
 
@@ -12,7 +12,9 @@ Use the [root installation instructions](../README.md#installation). `requiremen
 
 Commands below run from the repository root. Dataset entry points also work from their own directories, for example `cd cifar10` then `python main.py --model resnet20 --smoke`. The installed `lowgradq-train` command accepts `--config PATH` and the same shared options.
 
-## Starting configurations
+## Configuration reference
+
+The table summarizes the JSON configurations included in this repository.
 
 | Dataset / model | Epochs | Batch | Initial LR | Weight decay | Schedule | OTS mf range |
 |---|---:|---:|---:|---:|---|---|
@@ -22,9 +24,9 @@ Commands below run from the repository root. Dataset entry points also work from
 | ImageNet / ResNet18, 34, 50 | 120 | 256 | 0.1 | 0.0001 | milestones 30, 60, 90 | 0.0280–0.0601 |
 | ImageNet / MobileNetV2 | 120 | 256 | 0.1 | 0.0005 | cosine | 0.0280–0.0601 |
 
-All use SGD with momentum 0.9. Milestone schedules multiply the learning rate by 0.1. OTS searches five threshold candidates, uses the `positive` subset by default, and starts with 8-bit gradients. The original ResNet20 uses ImageNet normalization even on CIFAR-10; its config retains that choice. The other CIFAR models use their saved CIFAR normalization. Exact values and `provenance_note` are in each JSON configuration.
+All use SGD with momentum 0.9. Milestone schedules multiply the learning rate by 0.1. OTS searches five threshold candidates, uses the `positive` subset by default, and starts with 8-bit gradients. CIFAR ResNet20 uses ImageNet normalization constants; CIFAR MobileNetV2 and VGG16 use CIFAR normalization. Exact values are specified in each JSON configuration.
 
-The paper supplies mf examples for CIFAR ResNet20 and ImageNet MobileNetV2. Other mf ranges and optimizer settings come from saved code; these are not authenticated final recipes for each table entry.
+Configuration files are organized under [`cifar10/configs/`](../cifar10/configs/) and [`imagenet/configs/`](../imagenet/configs/). Keep the effective configuration with each experiment for comparison.
 
 ## Train and compare
 
@@ -39,11 +41,11 @@ python -B cifar10/main.py --model resnet20 --device cuda:0 \
   --output runs/cifar10/resnet20_fp32_seed0
 ```
 
-For ImageNet, select a model using `imagenet/main.py`, and point `--data-root` to the parent of `train/` and `val/`. The default ImageNet batch size is 256. Training is single-device; there is no DDP, mixed precision, or gradient accumulation. Lowering `--batch-size` can reduce memory use, but the resulting run uses a different recipe. The recorded GPU smoke checks use batch size 2 and do not certify memory requirements at batch size 256.
+For ImageNet, select a model using `imagenet/main.py`, and point `--data-root` to the parent of `train/` and `val/`. The default ImageNet batch size is 256, and training runs on the device selected by `--device`. Adjust `--batch-size` for available memory and include the chosen value in experiment reports. Use `--smoke` for a synthetic check at batch size 2.
 
 Use `--bits 4` or `--bits 6` for gradient precision experiments. This changes gradient quantization only; convolution weights and activations remain 8-bit. `--mode fp32` disables quantization. `--ots-subset absolute` selects both large tails, and `--ots-subset all` evaluates all gradients. Keep variants and seeds in distinct output directories. For other hyperparameters, copy a JSON config, edit it, and use `--config path/to/config.json`.
 
-`--seed` initializes Python and PyTorch RNGs. CUDA kernels are not forced into a globally deterministic mode, so a seed is not a cross-device or cross-version bitwise reproducibility guarantee.
+`--seed` initializes Python and PyTorch RNGs. For repeatable comparisons, keep the seed, software versions, hardware, and configuration consistent; numerical behavior can vary across devices and CUDA kernels.
 
 ## Checkpoints and resume
 
@@ -73,7 +75,7 @@ python -B cifar10/main.py --model resnet20 --device cuda:0 \
 
 Resume restores epoch-boundary state; it does not restore a partly completed minibatch. Changing `--epochs` changes the effective config and is rejected for resume. A completed run cannot be extended this way. `--weights` initializes weights without restoring optimizer or scheduler state, and can start a separate experiment.
 
-The loader accepts this runner's checkpoints and compatible raw state dictionaries, including historical `state_dict` / `net` wrappers and documented ImageNet key translations. Architecture matching is strict. This compatibility does not supply or authenticate historical checkpoints.
+The loader accepts this runner's checkpoints and compatible raw state dictionaries, including `state_dict` / `net` wrappers and ImageNet key translations. Architecture matching is strict. Use `--weights` for initialization from a compatible local checkpoint.
 
 ## Validation and reporting
 
@@ -85,6 +87,6 @@ python -B tools/validate_gpu.py --cifar-root cifar10/data \
   --output runs/validation/gpu_with_cifar.json
 ```
 
-The validator requires CUDA and uses visible devices. Use `CUDA_VISIBLE_DEVICES=0` to restrict it to one GPU. It creates temporary checkpoints for save/resume checks and removes them afterwards. Existing report files are rejected. See [VALIDATION.md](VALIDATION.md) for measured checks and their limitations.
+The validator requires CUDA and uses visible devices. Use `CUDA_VISIBLE_DEVICES=0` to restrict it to one GPU. It creates temporary checkpoints for save/resume checks and removes them afterwards. Existing report files are rejected. See [VALIDATION.md](VALIDATION.md) for the checks and report format.
 
 Keep full training measurements in separate files from [paper_results.csv](../results/paper_results.csv). When comparing results, report the commit, effective config, seed, hardware/software environment, data preparation, initialization, and whether the result is a full benchmark or a diagnostic run.

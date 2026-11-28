@@ -1,4 +1,4 @@
-# Adapted from LowGradQ/imagenet_pytorch/models/resnet.py; see provenance/model_sources.json and licenses/.
+# Adapted from LowGradQ/imagenet_pytorch/models/resnet.py; see licenses/NOTICE.md for attribution.
 """ResNet in PyTorch.
 
 For Pre-activation ResNet, see 'preact_resnet.py'.

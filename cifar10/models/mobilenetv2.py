@@ -1,4 +1,4 @@
-# Adapted from LowGradQ/pytorch-cifar/models/mobilenetv2.py; see provenance/model_sources.json and licenses/.
+# Adapted from LowGradQ/pytorch-cifar/models/mobilenetv2.py; see licenses/NOTICE.md for attribution.
 """MobileNetV2 in PyTorch.
 
 See the paper "Inverted Residuals and Linear Bottlenecks:

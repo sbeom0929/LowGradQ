@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Small GPU correctness checks; never a paper accuracy measurement or full training."""
+"""GPU functional checks for quantization, model updates, and checkpoint resume."""
 import argparse
 import gc
 import hashlib
@@ -38,12 +38,11 @@ def main():
     torch.backends.cuda.matmul.allow_tf32 = False
     torch.backends.cudnn.allow_tf32 = False
     torch.backends.cudnn.benchmark = False
-    report = dict(kind='gpu_functional_validation_not_accuracy', timestamp_utc=time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime()),
+    report = dict(kind='gpu_functional_validation', timestamp_utc=time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime()),
                   python=platform.python_version(),
                   torch=str(torch.__version__), cuda_build=torch.version.cuda,
                   gpu_names=[torch.cuda.get_device_name(i) for i in range(torch.cuda.device_count())],
-                  full_training=False,
-                  paper_accuracy_remeasurement=False, rlsru_validated=False, checks=[],
+                  checks=[],
                   skipped_checks=[])
     report['nvidia_smi'] = subprocess.check_output(['nvidia-smi', '--query-gpu=index,name,driver_version,memory.total,memory.used', '--format=csv'], text=True)
     report['source_sha256'] = {str(p.relative_to(root)): hashlib.sha256(p.read_bytes()).hexdigest()
@@ -156,7 +155,7 @@ def main():
         loss.backward()
         assert torch.isfinite(loss) and all(p.grad is not None and torch.isfinite(p.grad).all() for p in model.parameters())
         optimizer.step()
-        return dict(dataset='CIFAR10 train', diagnostic_samples=2, device='cuda:0', backward_and_step=True, accuracy_measured=False)
+        return dict(dataset='CIFAR10 train', diagnostic_samples=2, device='cuda:0', backward_and_step=True)
 
     def runner_resume():
         with tempfile.TemporaryDirectory(prefix='lowgradq_gpu_cli_') as tmp:

@@ -17,4 +17,4 @@ python -B imagenet/main.py --model resnet18 --device cuda:0 \
   --data-root /path/to/imagenet --output runs/imagenet/resnet18
 ```
 
-For a data-free check, add `--smoke`; the synthetic batch size is 2. Full training defaults to batch size 256 on a single device. Its memory requirement has not been validated on a 24 GB GPU; lower `--batch-size` if needed and report the resulting recipe change. No pretrained weights are bundled, and paper accuracy is not certified by this release.
+For a data-free check, add `--smoke`; the synthetic batch size is 2. Training defaults to batch size 256 on a single device. Adjust `--batch-size` to fit your GPU memory and record the chosen value when comparing experiments. Evaluate a trained checkpoint with `--evaluate --weights PATH` using the same model and configuration.

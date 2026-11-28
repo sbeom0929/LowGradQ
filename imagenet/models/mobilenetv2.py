@@ -1,6 +1,6 @@
 # Modified for LowGradQ: convolution blocks use the shared quantized layer.
 # Upstream: tonylins/pytorch-mobilenet-v2, Apache-2.0 (see licenses/).
-# Adapted from LowGradQ/imagenet_pytorch/models/mobilenetv2.py; see provenance/model_sources.json and licenses/.
+# Adapted from LowGradQ/imagenet_pytorch/models/mobilenetv2.py; see licenses/NOTICE.md for attribution.
 """
 Creates a MobileNetV2 Model as defined in:
 Mark Sandler, Andrew Howard, Menglong Zhu, Andrey Zhmoginov, Liang-Chieh Chen. (2018). 

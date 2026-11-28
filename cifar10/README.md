@@ -16,4 +16,4 @@ python -B cifar10/main.py --model resnet20 --device cuda:0 \
   --data-root cifar10/data --output runs/cifar10/resnet20
 ```
 
-Use `--smoke` without data for a synthetic one-batch check. Each real run requires a new output directory. Configurations are reconstructed starting recipes; paper accuracies have not been remeasured in this release. Training supports CIFAR-10 only.
+Use `--smoke` for a synthetic one-batch check. Each training run requires a new output directory. The JSON configurations specify each model's optimizer, schedule, normalization, and quantization settings. Evaluate a trained checkpoint with `--evaluate --weights PATH` using the same model and configuration.

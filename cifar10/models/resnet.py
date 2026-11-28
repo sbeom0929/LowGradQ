@@ -1,4 +1,4 @@
-# Adapted from date2025/resnet_cifar/resnet.py; see provenance/model_sources.json and licenses/.
+# Adapted from date2025/resnet_cifar/resnet.py; see licenses/NOTICE.md for attribution.
 """
 Properly implemented ResNet-s for CIFAR10 as described in paper [1].
 

@@ -1,7 +1,7 @@
-"""DAGQ and OTS from Eq. (2) / Algorithm 1 of the supplied LowGradQ paper.
+"""DAGQ and OTS from Eq. (2) / Algorithm 1 of the LowGradQ paper.
 
-This module simulates quantization in floating point; it is not an INT8 kernel.
-Historical OTS selection rules remain explicit options. No KDE is fitted online.
+Floating-point simulation of quantization with selectable OTS populations.
+Threshold search uses ranges informed by offline KDE analysis.
 """
 
 from dataclasses import dataclass

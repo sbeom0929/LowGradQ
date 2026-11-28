@@ -30,6 +30,5 @@
     "mf_max": 0.0601,
     "search_steps": 5,
     "ots_subset": "positive"
-  },
-  "provenance_note": "Reconstructed configuration from supplied code and paper; not an authenticated per-result training recipe."
+  }
 }

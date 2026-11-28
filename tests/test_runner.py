@@ -4,7 +4,7 @@ import tempfile
 from pathlib import Path
 import unittest
 
-from lowgradq.checkpoints import read_checkpoint
+from lowgradq.checkpoints import read_checkpoint, save_checkpoint
 from lowgradq.train import main
 
 
@@ -19,6 +19,9 @@ class RunnerTests(unittest.TestCase):
             self.assertEqual(payload["epoch"], 1)
             self.assertTrue(payload["optimizer"]["state"])
             self.assertTrue(payload["smoke"])
+            # Resume checkpoints written before descriptive config notes changed.
+            payload["config"]["provenance_note"] = "Earlier configuration metadata"
+            save_checkpoint(first / "last.pt", payload)
             main(base + ["--resume", str(first / "last.pt"), "--output", str(second)])
             resumed = read_checkpoint(second / "last.pt")
             self.assertEqual(resumed["epoch"], 2)
